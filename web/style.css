@@ -194,6 +194,7 @@ fieldset>p {font-size:.8rem}
   .site-header {gap:12px}
   .site-nav {gap:14px}
   .app-grid {grid-template-columns:1fr}
+  #panel-review .app-grid > aside {grid-row:1}
   .app-rail {padding:16px 10px}
   .app-frame {grid-template-columns:200px minmax(0,1fr)}
 }
