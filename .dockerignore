@@ -1,0 +1,17 @@
+# The image contains only the web service and its installed runtime requirements.
+**
+!Dockerfile
+!requirements.txt
+!publisher/
+!publisher/**
+!web/
+!web/**
+**/__pycache__/
+**/*.py[cod]
+**/.env*
+**/*.sqlite*
+**/*.db
+**/*.pem
+**/*.key
+**/*.mp4
+**/.DS_Store

@@ -1,0 +1,23 @@
+# Example only. Replace publisher.example.com and port with your chosen values.
+# Do NOT install this blindly: check the existing proxy config and port conflicts first.
+# Provision/renew a valid TLS certificate on your host and enable HTTPS before sandbox/production.
+server {
+    listen 80;
+    server_name publisher.example.com;
+    # A TLS management tool (e.g. certbot --nginx) can add SSL and an HTTP redirect
+    # once DNS resolves. Do not expose a real OAuth setup over plain HTTP.
+    client_max_body_size 110m;
+    proxy_read_timeout 180s;
+    proxy_send_timeout 180s;
+    # OAuth codes, temporary video URLs and captions must not appear in access logs.
+    access_log off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
