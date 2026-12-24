@@ -44,7 +44,7 @@ All endpoints below are relative to `/api/v1`. Server-generated IDs are opaque a
 | `privacy_level` | string, optional | Creator-selected permitted value. Omit if undecided; do not choose on their behalf. In Sandbox only `SELF_ONLY` is eligible. |
 | `is_aigc` | boolean, optional | AI-generated-content disclosure; mark accurately. |
 | `allow_comment`, `allow_duet`, `allow_stitch` | boolean, optional | Creator-selected options; unavailable interactions remain disabled and default off. |
-| `brand_organic`, `brand_content` | boolean, optional | Creator's own brand/paid partnership disclosures where applicable. |
+| `brand_organic`, `brand_content` | boolean, optional | Proposed own brand/paid partnership disclosures. The browser review opens with commercial disclosure off, displays saved positive proposals, and requires the creator to choose or explicitly reject them before saving/approving. |
 | `video_cover_timestamp_ms` | integer, optional | Nonnegative timestamp of a frame actually present in the video. TikTok video Direct Post does not document separate artwork upload. Do not silently substitute an arbitrary frame for a commissioned cover. |
 
 PATCH accepts the metadata fields, excluding video and account ID. It is not an approval endpoint. Boolean multipart values are literal `true`/`false`; JSON PATCH uses actual booleans. Leave unchanged fields out of PATCH.
