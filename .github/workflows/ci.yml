@@ -39,6 +39,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: API and MCP client tests
         run: python -m unittest discover -s mcp_tests -v
+      - name: Browser review logic tests (DOM stub)
+        run: node --test web_tests/*.test.cjs
       - name: Syntax
         run: |
           python -m compileall -q publisher mcp_client
