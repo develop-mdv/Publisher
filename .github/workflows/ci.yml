@@ -39,6 +39,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: API and MCP client tests
         run: python -m unittest discover -s mcp_tests -v
+      - name: Browser review logic tests (DOM stub)
+        run: node --test web_tests/*.test.cjs
+      - name: Real Chrome disclosure review in isolated Demo
+        run: |
+          python -m pip install playwright==1.62.0
+          python web_tests/disclosure_e2e.py
       - name: Syntax
         run: |
           python -m compileall -q publisher mcp_client

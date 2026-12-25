@@ -246,6 +246,13 @@ function metadataFromForm() {
   };
 }
 function readPostField(post,key) {return post?.[key]===true||post?.[key]===1||post?.[key]==="true";}
+function savedCommercialSuggestion(post) {
+  return ["brand_organic","brand_content"].filter(key=>readPostField(post,key)).map(key=>key==="brand_organic"?"Your brand":"Branded content");
+}
+function commercialDecisionComplete() {
+  if($("review-commercial").checked)return $("review-organic").checked||$("review-branded").checked;
+  return !savedCommercialSuggestion(state.post).length||$("review-no-commercial").checked;
+}
 function applyCreator(creator,post,editable) {
   const select=$("review-privacy");
   const opts=Array.isArray(creator?.privacy_level_options)?creator.privacy_level_options.filter(a=>typeof a==="string"):[];
@@ -277,10 +284,13 @@ function renderReview(post,creator) {
   const duration=Number(post.duration_seconds);
   if(Number.isFinite(duration)&&duration>0)$("review-cover").max=String(Math.max(0,Math.floor(duration*1000)-1));else $("review-cover").removeAttribute("max");
   $("review-ai").checked=readPostField(post,"is_aigc");
-  $("review-organic").checked=readPostField(post,"brand_organic");$("review-branded").checked=readPostField(post,"brand_content");
+  // A saved or API-proposed commercial disclosure is not a creator choice.
+  // Every editable review starts with the switch off. Approved records stay locked.
+  $("review-organic").checked=!editable&&readPostField(post,"brand_organic");$("review-branded").checked=!editable&&readPostField(post,"brand_content");
   $("review-commercial").checked=$("review-organic").checked||$("review-branded").checked;
+  $("review-no-commercial").checked=false;
   $("review-consent").checked=false;
-  for(const id of ["review-caption","review-ai","review-commercial","review-organic","review-branded","review-cover","set-cover","review-consent"])$(id).disabled=!editable;
+  for(const id of ["review-caption","review-ai","review-commercial","review-organic","review-branded","review-no-commercial","review-cover","set-cover","review-consent"])$(id).disabled=!editable;
   applyCreator(creator,post,editable);
   $("consent-box").hidden=!editable;
   $("save-draft").hidden=!editable;$("approve-draft").hidden=!editable;$("publish-draft").hidden=!approved;
@@ -328,6 +338,11 @@ async function openReview(id) {
 }
 function updateCommercial() {
   const checked=$("review-commercial").checked;
+  const suggestions=editableStatuses.has(statusKey(state.post))&&state.post?savedCommercialSuggestion(state.post):[];
+  $("commercial-suggestion").hidden=!suggestions.length;
+  $("commercial-suggestion").textContent=suggestions.length?"Saved draft suggested: "+suggestions.join(" and ")+". Please explicitly choose the accurate disclosure.":"";
+  $("commercial-no-row").hidden=!suggestions.length||checked;
+  if(checked||!suggestions.length)$("review-no-commercial").checked=false;
   $("commercial-details").hidden=!checked;
   if(!checked) {$("review-organic").checked=false;$("review-branded").checked=false;}
   const branded=checked&&$("review-branded").checked;
@@ -345,7 +360,7 @@ function draftValid(requirePrivacy) {
   if(requirePrivacy&&!data.privacy_level)throw Error("Choose privacy manually before approving.");
   if(data.privacy_level && !state.creator?.privacy_level_options?.includes(data.privacy_level))throw Error("This audience is not available for your TikTok account.");
   if([...data.caption].length>2200)throw Error("Caption cannot exceed 2200 characters.");
-  if($("review-commercial").checked&&!data.brand_organic&&!data.brand_content)throw Error("Choose a commercial disclosure option.");
+  if(!commercialDecisionComplete())throw Error("Choose the accurate commercial disclosure or explicitly confirm that the video is not commercial content.");
   if(data.brand_content&&data.privacy_level==="SELF_ONLY")throw Error("Paid partnership content cannot use private visibility.");
   const max=Number(state.creator?.max_video_post_duration_sec);
   if(requirePrivacy&&Number.isFinite(max)&&Number(post.duration_seconds)>max)throw Error("The video is longer than your account permits.");
@@ -357,6 +372,7 @@ async function saveDraft(requirePrivacy=false) {
   const data=draftValid(requirePrivacy);
   const ret=await request("/posts/"+encodeURIComponent(state.post.id),{method:"PATCH",body:data});
   state.post=ret.post||ret;
+  updateCommercial();
 }
 async function approveDraft() {
   const data=draftValid(true);
@@ -407,7 +423,7 @@ function refreshFormAvailability() {
   if(state.panel==="review"&&state.post) {
     const draft=editableStatuses.has(s),privacy=$("review-privacy");
     let valid=!!state.creator&&!!privacy.value&&$("review-consent").checked;
-    if($("review-commercial").checked)valid=valid&&($("review-organic").checked||$("review-branded").checked);
+    valid=valid&&commercialDecisionComplete();
     if($("review-branded").checked&&privacy.value==="SELF_ONLY")valid=false;
     const max=Number(state.creator?.max_video_post_duration_sec);
     if(Number.isFinite(max)&&Number(state.post.duration_seconds)>max)valid=false;
@@ -489,7 +505,7 @@ $("create-form").addEventListener("submit",e=>{
   },"create-error");
 });
 $("review-caption").addEventListener("input",()=>currentCount("review-caption","review-count"));
-["review-privacy","review-consent","review-commercial","review-organic","review-branded","review-ai","review-comment","review-duet","review-stitch","review-cover"].forEach(id=>$(id).addEventListener("change",()=>{updateCommercial();refreshFormAvailability()}));
+["review-privacy","review-consent","review-commercial","review-organic","review-branded","review-no-commercial","review-ai","review-comment","review-duet","review-stitch","review-cover"].forEach(id=>$(id).addEventListener("change",()=>{updateCommercial();refreshFormAvailability()}));
 $("set-cover").addEventListener("click",()=>{
   if(!state.post||!editableStatuses.has(statusKey(state.post)))return;
   const t=$("review-video").currentTime;
