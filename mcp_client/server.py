@@ -1,4 +1,4 @@
-"""Publisher stdio MCP tools. Mutating tools never grant browser consent."""
+"""Secret Site stdio MCP tools. Mutating tools never grant browser consent."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from .client import PublisherError, configured_client
 mcp = FastMCP(
     "Publisher",
     instructions=(
-        "Prepare local original MP4 drafts for the user's Publisher account. "
+        "Prepare local original MP4 drafts for the user's Secret Site account. "
         "Creating or editing a draft does not publish. Show the review_url to the user; "
-        "the user must open Publisher in a browser, review the exact video and current account/metadata, "
+        "the user must open Secret Site in a browser, review the exact video and current account/metadata, "
         "pick privacy, and approve with explicit consent. Only execute an already-approved publication "
         "when the user requests it. On ambiguous upload/publication results, inspect status; do not retry automatically. "
         "Do not choose privacy, interactions, or disclosures on behalf of a user unless they request the values. "
@@ -33,7 +33,7 @@ def publisher_config() -> dict[str, Any]:
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
 def publisher_list_accounts() -> dict[str, Any]:
-    """List TikTok accounts connected to this Publisher API key. Never selects an account automatically."""
+    """List TikTok accounts connected to this Secret Site API key. Never selects an account automatically."""
     with configured_client() as client:
         return client.list_accounts()
 
@@ -47,7 +47,7 @@ def publisher_creator_info(account_id: str) -> dict[str, Any]:
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True))
 def publisher_list_posts() -> dict[str, Any]:
-    """List this account's Publisher drafts and publication records."""
+    """List this account's Secret Site drafts and publication records."""
     with configured_client() as client:
         return client.list_posts()
 
@@ -102,7 +102,7 @@ def publisher_edit_draft(
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True))
 def publisher_publish_approved_draft(post_id: str, execute_approved: bool = False) -> dict[str, Any]:
-    """Execute a real publication ONLY after the owner has reviewed and approved this exact draft in the Publisher browser. Requires execute_approved=true, an explicit publication request, and the backend's valid approval. Approval cannot be granted by MCP. Never auto-retry uncertain results; use publication_status."""
+    """Execute a real publication ONLY after the owner has reviewed and approved this exact draft in the Secret Site browser. Requires execute_approved=true, an explicit publication request, and the backend's valid approval. Approval cannot be granted by MCP. Never auto-retry uncertain results; use publication_status."""
     if execute_approved is not True:
         raise PublisherError("No publication requested. Set execute_approved=true only after the user requests delivery of this browser-approved draft.")
     with configured_client() as client:

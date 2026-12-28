@@ -23,7 +23,7 @@ def _metadata(args: argparse.Namespace) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Publisher REST client. Configure PUBLISHER_URL and PUBLISHER_API_TOKEN in the environment. No credentials in arguments.")
+    parser = argparse.ArgumentParser(description="Secret Site REST client. Configure PUBLISHER_URL and PUBLISHER_API_TOKEN in the environment. No credentials in arguments.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("config", help="Service configuration")
     sub.add_parser("accounts", help="List connected TikTok accounts")

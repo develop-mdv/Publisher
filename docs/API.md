@@ -1,11 +1,11 @@
-# Publisher REST API
+# Secret Site REST API
 
-Publisher is the copy of the publishing service that you deploy and configure. It is not a TikTok proxy that bypasses review. Use an account you control or have permission to publish to, with your own original/authorized video material. In Demo, no TikTok account or network is required and results are simulated. Sandbox supports private publication only after proper configuration; Production mode needs TikTok review/approval and Direct Post audit. API responses and browser UI distinguish these states.
+Secret Site is the copy of the publishing service that you deploy and configure. It is not a TikTok proxy that bypasses review. Use an account you control or have permission to publish to, with your own original/authorized video material. In Demo, no TikTok account or network is required and results are simulated. Sandbox supports private publication only after proper configuration; Production mode needs TikTok review/approval and Direct Post audit. API responses and browser UI distinguish these states.
 
 ## Authentication
 
-1. Sign in to Publisher in a normal browser using your own Publisher account.
-2. Connect your TikTok account there via the official TikTok authorization screen, if enabled. No TikTok password is needed in Publisher.
+1. Sign in to Secret Site in a normal browser using your own Secret Site account.
+2. Connect your TikTok account there via the official TikTok authorization screen, if enabled. No TikTok password is needed in Secret Site.
 3. Under API keys in the browser, create a dedicated named key for the script or agent. Copy it once and store it privately. Use one token per integration; tokens currently expire after 90 days. Revoke a key if unused or exposed.
 4. Configure your client with the service origin (`PUBLISHER_URL`, e.g. `https://publisher.example.com`) and `PUBLISHER_API_TOKEN` via your process environment or private secret manager. **Do not put the key in Git, an example configuration, a query parameter, shell history, screenshots, or chat messages.**
 
@@ -20,7 +20,7 @@ All endpoints below are relative to `/api/v1`. Server-generated IDs are opaque a
 | GET | `/tiktok/accounts/{account_id}/creator` | `{ "creator": {...} }` — current permitted privacy, interaction and duration settings. |
 | GET | `/posts` | `{ "posts": [...] }` — your most recent 100 drafts and publication records. |
 | POST | `/posts` | Multipart video + metadata; creates **only a draft**, returns `{ "post": {...}, "review_url": "..." }`. |
-| GET | `/posts/{post_id}` | `{ "post": {...} }` — owned draft/post. Browser review is `/app?post={post_id}` on your Publisher origin. |
+| GET | `/posts/{post_id}` | `{ "post": {...} }` — owned draft/post. Browser review is `/app?post={post_id}` on your Secret Site origin. |
 | PATCH | `/posts/{post_id}` | Update an editable draft's metadata; returns `{ "post": {...} }`. |
 | GET | `/posts/{post_id}/status` | `{ "post": {...} }` — current status; may query the provider for ongoing jobs. |
 | POST | `/posts/{post_id}/publish` | Execute a previously browser-approved draft **once**. Returns `{ "post": {...} }`. |
@@ -29,7 +29,7 @@ All endpoints below are relative to `/api/v1`. Server-generated IDs are opaque a
 ## From video file to a posted video
 
 1. Query connected accounts. Let the creator choose their account. Query its current `creator` capabilities rather than hard-coding privacy or duration.
-2. Create a draft from an existing, intentionally selected local MP4. Publisher validates the video format and limits. It stores a private copy for review and uses TikTok's `PULL_FROM_URL` flow when publishing server-hosted media. The delivery URL is signed and short-lived; the configured public media URL must be verified with TikTok before deployment. An authenticated preview remains scoped to the owner.
+2. Create a draft from an existing, intentionally selected local MP4. Secret Site validates the video format and limits. It stores a private copy for review and uses TikTok's `PULL_FROM_URL` flow when publishing server-hosted media. The delivery URL is signed and short-lived; the configured public media URL must be verified with TikTok before deployment. An authenticated preview remains scoped to the owner.
 3. Give the user the returned `review_url`. The user opens the browser, signs in, reviews the actual preview, edits caption and metadata, selects a permitted visibility, sets AI/commercial disclosures and explicitly confirms the terms/consent. Approval binds the exact media, account and settings and expires. Approval is performed by the owner in the browser, not a script or agent. No upload to TikTok starts simply because a draft was created.
 4. If they separately request delivery of that approved draft, call `POST /posts/{id}/publish` once (or use the browser's publish control). On timeout, transport failure or ambiguous response, **do not create a replacement draft or repeat the call**. Check status and the native TikTok account first.
 5. Poll `/posts/{id}/status` at reasonable intervals, or use the browser. `draft` is not submitted, `approved` is permission to submit but not yet sent, `submitting`/`processing` are not completion, `published` is provider-confirmed, `failed` requires inspection, `unknown` is uncertain and requires reconciliation, `expired` is not approved anymore. `simulated` is Demo output only. Do not equate any other status with successful publication.
@@ -59,10 +59,10 @@ python -m mcp_client.cli config
 python -m mcp_client.cli accounts
 python -m mcp_client.cli creator ACCOUNT_ID
 
-# Creates ONLY a Publisher draft. The local filepath must be an authorized MP4.
+# Creates ONLY a Secret Site draft. The local filepath must be an authorized MP4.
 python -m mcp_client.cli create ./video.mp4 ACCOUNT_ID --is-aigc
 
-# Open review_url in Publisher in the browser, review and approve manually.
+# Open review_url in Secret Site in the browser, review and approve manually.
 # Once the owner has approved and requested delivery:
 python -m mcp_client.cli publish POST_ID --confirm-approved
 python -m mcp_client.cli status POST_ID
@@ -80,7 +80,7 @@ with PublisherClient(Settings.from_env()) as client:
     # Do NOT automatically publish from the create call or a render callback.
 ```
 
-A later independent invocation may call `client.publish_approved(post_id)` only after explicit user consent in Publisher and a request to execute that approved draft. The service verifies approval again immediately before dispatch.
+A later independent invocation may call `client.publish_approved(post_id)` only after explicit user consent in Secret Site and a request to execute that approved draft. The service verifies approval again immediately before dispatch.
 
 ## Errors and privacy
 

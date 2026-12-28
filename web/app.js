@@ -124,7 +124,7 @@ function authMode(mode) {
   $("login-tab").setAttribute("aria-pressed",String(!isRegister));
   $("register-tab").setAttribute("aria-pressed",String(isRegister));
   $("auth-title").textContent=isRegister?"Create your account.":"Welcome back.";
-  $("auth-subtitle").textContent=isRegister?"Your private creator workspace, separate from TikTok.":"Sign in to your Publisher account.";
+  $("auth-subtitle").textContent=isRegister?"Your private creator workspace, separate from TikTok.":"Sign in to your Secret Site account.";
   $("auth-submit").textContent=isRegister?"Create account":"Sign in";
   $("auth-password").autocomplete=isRegister?"new-password":"current-password";
   $("auth-password").minLength=isRegister?12:1;
@@ -277,7 +277,7 @@ function renderReview(post,creator) {
   const editable=editableStatuses.has(s);
   const approved=s==="approved";
   $("review-heading").textContent=editable?"Draft details":approved?"Approved draft":"Publication details";
-  $("review-state").textContent=editable?"Saved only in Publisher. Choose settings before approving.":approved?"Approved settings are locked. Confirm publication when ready.":"Current status: "+(statusNames[s]||s);
+  $("review-state").textContent=editable?"Saved only in Secret Site. Choose settings before approving.":approved?"Approved settings are locked. Confirm publication when ready.":"Current status: "+(statusNames[s]||s);
   const b=$("review-badge"),badge=statusBadge(s);b.textContent=badge.textContent;b.className=badge.className;
   $("review-caption").value=post.caption||"";
   $("review-cover").value=post.video_cover_timestamp_ms??"";
@@ -474,7 +474,7 @@ $("connect-account").addEventListener("click",()=>action($("connect-account"),as
   const data=await request("/tiktok/connect",{method:"POST",body:{}});
   const target=new URL(data.url,location.origin);
   const valid=target.origin===location.origin||(target.protocol==="https:"&&["www.tiktok.com","tiktok.com"].includes(target.hostname)&&!target.username&&!target.password);
-  if(!valid)throw Error("Publisher did not receive a valid TikTok authorization URL.");
+  if(!valid)throw Error("Secret Site did not receive a valid TikTok authorization URL.");
   location.assign(target.href);
 }));
 $("refresh-accounts").addEventListener("click",()=>action($("refresh-accounts"),refreshAccounts));
@@ -498,7 +498,7 @@ $("create-form").addEventListener("submit",e=>{
     const body=new FormData();body.set("video",f);body.set("account_id",acct);body.set("caption",$("create-caption").value);
     for(const flag of ["is_aigc","allow_comment","allow_duet","allow_stitch","brand_organic","brand_content"]) body.set(flag,"false");
     const result=await request("/posts",{method:"POST",body});const post=result.post||result;
-    if(!post.id)throw Error("Publisher did not return a draft.");
+    if(!post.id)throw Error("Secret Site did not return a draft.");
     $("create-form").reset();cleanLocalPreview();$("file-info").textContent="";currentCount("create-caption","create-count");
     notify("Draft uploaded. Review the current account and choose privacy.");
     await openReview(String(post.id));
@@ -545,7 +545,7 @@ $("clear-token").addEventListener("click",clearToken);
 $("delete-account-form").addEventListener("submit",e=>{
   e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');
   action(b,async()=>{
-    if(!confirm("Delete your Publisher account, keys, local drafts and uploaded media? This cannot be undone. TikTok posts already submitted are unaffected."))return;
+    if(!confirm("Delete your Secret Site account, keys, local drafts and uploaded media? This cannot be undone. TikTok posts already submitted are unaffected."))return;
     const result=await request("/auth/account",{method:"DELETE",body:{password:$("delete-password").value}});setReviewURL("");showAuth();notice("auth-error",result.message||"Your local account was deleted. TikTok posts already submitted are unaffected.","success");
   });
 });

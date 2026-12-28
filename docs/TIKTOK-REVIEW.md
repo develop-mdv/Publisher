@@ -1,6 +1,6 @@
-# TikTok review: Publisher Web
+# TikTok review: Secret Site Web
 
-Use this checklist for the actual **Publisher** web product. Do not submit a mock landing page or call the old private Content Studio a public app. TikTok reviews the real integration and its intended use. The prior Desktop URL refusal is a distinct application; this project is a genuine web service for creators, not a cosmetic change to that private app.
+Use this checklist for the actual **Secret Site** web product. Do not submit a mock landing page or call the old private Content Studio a public app. TikTok reviews the real integration and its intended use. The prior Desktop URL refusal is a distinct application; this project is a genuine web service for creators, not a cosmetic change to that private app.
 
 Official sources: [App Review Guidelines](https://developers.tiktok.com/docs/en/app-review-guidelines), [Web Login Kit](https://developers.tiktok.com/docs/en/login-kit-web), [Content Sharing Guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines), [Direct Post API](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post), [Transfer Media Files](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide), [Query Creator Info](https://developers.tiktok.com/docs/en/content-posting-api-reference-query-creator-info).
 
@@ -13,18 +13,18 @@ Official sources: [App Review Guidelines](https://developers.tiktok.com/docs/en/
 
 ## Developer application setup
 
-Owner logs into TikTok for Developers. Check whether the prior draft can legitimately be updated to reflect the new Publisher app; if platform/app identity cannot be changed appropriately, register the actual Web Publisher separately. Do not misrepresent the product or use credentials from an unrelated approved app.
+Owner logs into TikTok for Developers. Check whether the prior draft can legitimately be updated to reflect the new Secret Site app; if platform/app identity cannot be changed appropriately, register the actual Web Secret Site separately. Do not misrepresent the product or use credentials from an unrelated approved app.
 
-- Application: **Web**, actual name and logo as decided by owner.
-- Website URL: `https://<actual-domain>/`
-- Terms of Service URL: `https://<actual-domain>/terms`
-- Privacy Policy URL: `https://<actual-domain>/privacy`
-- Login Kit: Web redirect URI `https://<actual-domain>/oauth/tiktok/callback` exactly.
+- Application: **Web**, app name **Secret Site** for the official deployment at `secret-site.ru`. Use the same icon as `web/icon.svg` (export as a square 1024 px PNG for review). The repository and internal identifiers remain unchanged.
+- Website URL: `https://secret-site.ru/`
+- Terms of Service URL: `https://secret-site.ru/terms`
+- Privacy Policy URL: `https://secret-site.ru/privacy`
+- Login Kit: Web redirect URI `https://secret-site.ru/oauth/tiktok/callback` exactly.
 - Content Posting API: request Direct Post for video publishing. The current authorized creator is queried and posting capability/interaction/privacy information is obtained using the required `video.publish` permission. Request only permissions actually implemented and demonstrated. Do not add analytics, music search, profile lists or other scopes merely for future use.
 - Create/use the Sandbox configuration and configured test users for first review. Keep Sandbox credentials on that server; never in ZIP, public repository, browser code, chat or video.
-- Verify media URL ownership (domain via required DNS evidence or URL prefix according to portal instructions). Publisher serves signed temporary URLs under `https://<actual-domain>/media/`; the configured property must cover that exact served URL. The developer platform needs to be able to fetch the actual approved video over HTTPS (no redirect).
+- Verify media URL ownership (domain via required DNS evidence or URL prefix according to portal instructions). Secret Site serves signed temporary URLs under `https://secret-site.ru/media/`; the configured property must cover that exact served URL. The developer platform needs to be able to fetch the actual approved video over HTTPS (no redirect).
 
-The application’s Web OAuth exchanges tokens server-side. The creator's Secret is not the user-facing Publisher API token. The Publisher server keeps the app client secret and user refresh tokens encrypted or protected server-side; the API/MCP clients do not use TikTok secrets. TikTok's official login interaction should be recorded with authentic, owner-authorized test data.
+The application’s Web OAuth exchanges tokens server-side. The creator's Secret is not the user-facing Secret Site API token. The Secret Site server keeps the app client secret and user refresh tokens encrypted or protected server-side; the API/MCP clients do not use TikTok secrets. TikTok's official login interaction should be recorded with authentic, owner-authorized test data.
 
 ## Review evidence: real end-to-end video
 
@@ -44,6 +44,6 @@ TikTok supports selecting an in-video cover timestamp; do not claim independent 
 ## Important limits
 
 - Private Sandbox results are not permission to publish publicly. Direct Post app review and the visibility/audit gate are distinct. Until the owner sees actual applicable approvals, keep `PUBLISHER_MODE=sandbox` and `PUBLISHER_PRODUCTION_APPROVED=false`.
-- TikTok's Direct Post rules exclude apps intended solely for a developer's/team's own accounts and arbitrary re-uploading. Publisher must genuinely serve independent creators authorizing their own original media. Public source code or a public URL by itself does not establish approval.
+- TikTok's Direct Post rules exclude apps intended solely for a developer's/team's own accounts and arbitrary re-uploading. Secret Site must genuinely serve independent creators authorizing their own original media. Public source code or a public URL by itself does not establish approval.
 - Approval is not guaranteed. Provide an accurate public service and genuine evidence; do not claim guaranteed moderation success, view increases or hidden posting access.
 - If the service or requested integration changes materially, re-check official developer requirements and required review before expanding permissions or visibility.

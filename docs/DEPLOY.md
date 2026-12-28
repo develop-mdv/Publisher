@@ -1,10 +1,10 @@
-# Self-hosting Publisher
+# Self-hosting Secret Site
 
 This guide is for a small single-instance deployment on an existing VPS. It does **not** configure anything on a real server automatically. The new domain, VPS login, available port and actual TikTok app are owner decisions. Do not touch the private Content Studio or other services.
 
 ## 1. Prerequisites and assumptions
 
-- Linux with a supported Docker Engine + Compose v2, SSH access and an existing reverse proxy (Nginx, Caddy or equivalent). No Docker socket is mounted into Publisher and no privileged application container is required.
+- Linux with a supported Docker Engine + Compose v2, SSH access and an existing reverse proxy (Nginx, Caddy or equivalent). No Docker socket is mounted into Secret Site and no privileged application container is required.
 - A public domain controlled by the operator, working DNS and a trusted TLS certificate before a real TikTok integration. Use the actual chosen domain; `publisher.example.com` in examples is a placeholder, not a deployed service.
 - Store application media only temporarily. Default limits: 100 MiB per video, 512 MiB per user, 4 GiB total, 5 submission attempts per user/day, 100 users and 30 draft records per user. TikTok can enforce lower limits. Check actual disk, CPU and memory before deployment. Allow space for uploads, Docker layers, SQLite and backups. The default compose caps one service at 2 CPUs and 1 GiB RAM; tune only after observation.
 - No GPU, TTS, AI model or video rendering worker is required. FFmpeg/ffprobe is included for validation. This is intentionally a small synchronous API with one Uvicorn worker and SQLite WAL. Do not run multiple replicas against a shared SQLite DB.
@@ -112,9 +112,9 @@ Check whether registration is closed or open as intended, privacy/terms links vi
 
 ### TikTok public media fetch
 
-After browser approval, Publisher initializes a post for the already-hosted media with `PULL_FROM_URL`. Configure TikTok's URL properties to verify the **actual** domain or the prefix `https://<domain>/media/`. The URL must be HTTPS, publicly fetchable by TikTok for the duration of download, return media directly without a redirect, and be temporary, unguessable and limited to the exact approved file.
+After browser approval, Secret Site initializes a post for the already-hosted media with `PULL_FROM_URL`. Configure TikTok's URL properties to verify the **actual** domain or the prefix `https://<domain>/media/`. The URL must be HTTPS, publicly fetchable by TikTok for the duration of download, return media directly without a redirect, and be temporary, unguessable and limited to the exact approved file.
 
-The normal auth preview route remains private. Do not change the protected media directory to a public file server, put direct file paths in public logs or permit listing. Time-limited approved media URLs must be allowed through the proxy even if other app routes require login. Check that fake/expired tokens fail and verify range support on the actual approved synthetic Sandbox file. TikTok downloads can take up to an hour. Publisher's default media URL TTL is 2 hours. See [official transfer guide](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide).
+The normal auth preview route remains private. Do not change the protected media directory to a public file server, put direct file paths in public logs or permit listing. Time-limited approved media URLs must be allowed through the proxy even if other app routes require login. Check that fake/expired tokens fail and verify range support on the actual approved synthetic Sandbox file. TikTok downloads can take up to an hour. Secret Site's default media URL TTL is 2 hours. See [official transfer guide](https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide).
 
 Register this deployment's exact callback in Web Login Kit:
 
@@ -127,7 +127,7 @@ No wildcard, query string or fragment. Do not reuse the previous desktop loopbac
 ## 5. Production release gate
 
 1. A real public site, accurate operator/contact/Terms/Privacy details and working accounts on your chosen domain.
-2. Actual app review completed for the deployed Publisher integration and requested scopes; Direct Post audit completed if public visibility is required. Keep Sandbox/private test behavior until then.
+2. Actual app review completed for the deployed Secret Site integration and requested scopes; Direct Post audit completed if public visibility is required. Keep Sandbox/private test behavior until then.
 3. Validate DNS/TLS/media ownership and actual review flow. Use new, production-specific credentials and data. Avoid sharing API key between Sandbox and production.
 4. Only then change `PUBLISHER_MODE=production` and `PUBLISHER_PRODUCTION_APPROVED=true` on the new production instance. This flag is a manual operator attestation, not a provider API approval check. The provider can still reject a request.
 5. Intentionally decide sign-up state. No shared admin credentials, no automatic publication after draft creation, explicit creator review is mandatory.
@@ -148,7 +148,7 @@ For a manual update stop short of changing unrelated services:
 
 The service persists `publisher.sqlite3`, SQLite WAL sidecars and `videos/` in `/data`. Take a consistent whole-volume backup rather than copying only the SQLite file while the app runs. Pause submissions first and wait for active transfers to finish, otherwise preserve status and reconcile the provider manually.
 
-Use the actual project and its own checkout. This procedure briefly stops only Publisher. Create backup location protected by filesystem permissions, encrypt archives for off-host storage, and separately protect the unique Fernet key and environment settings. Never commit backup files.
+Use the actual project and its own checkout. This procedure briefly stops only Secret Site. Create backup location protected by filesystem permissions, encrypt archives for off-host storage, and separately protect the unique Fernet key and environment settings. Never commit backup files.
 
 ```bash
 # Replace with the exact deployed Compose project name.

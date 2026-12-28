@@ -48,6 +48,16 @@ class BackendTests(unittest.TestCase):
         self.client=TestClient(self.app,base_url=self.s.public_base_url)
     def tearDown(self):
         self.client.close();self.tmp.cleanup()
+    def test_public_brand_consistency(self):
+        for route in ("/", "/app", "/privacy", "/terms", "/docs"):
+            with self.subTest(route=route):
+                r=self.client.get(route)
+                self.assertEqual(r.status_code,200)
+                self.assertIn("Secret Site",r.text)
+                self.assertNotRegex(r.text,r'aria-label="Publisher home"|>Publisher</a>|<title>[^<]*Publisher')
+        self.assertEqual(self.client.get("/api/openapi.json").json()["info"]["title"],"Secret Site")
+        self.assertIn("#cbfc83",self.client.get("/static/icon.svg").text)
+
     def register(self,client=None,email="alice@example.com"):
         client=client or self.client
         r=client.post("/api/v1/auth/register",json={"email":email,"password":PASSWORD})
