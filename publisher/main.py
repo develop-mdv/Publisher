@@ -160,7 +160,7 @@ def create_app(settings:Settings|None=None,provider=None):
         try:await task
         except asyncio.CancelledError:pass
 
-    app=FastAPI(title="Publisher",version="0.1.0",docs_url=None,redoc_url=None,openapi_url="/api/openapi.json",lifespan=lifespan)
+    app=FastAPI(title="Secret Site",version="0.1.0",docs_url=None,redoc_url=None,openapi_url="/api/openapi.json",lifespan=lifespan)
     app.state.settings=s; app.state.db=db; app.state.provider=tt
     app.add_middleware(BodyLimit,limit=s.max_upload_bytes)
     @app.middleware("http")
@@ -595,7 +595,7 @@ def create_app(settings:Settings|None=None,provider=None):
     def page_handler(page):
         def serve():
             f=WEB/(page+".html")
-            if not f.is_file():return JSONResponse({"message":"Publisher backend ready","page":page},200)
+            if not f.is_file():return JSONResponse({"message":"Secret Site backend ready","page":page},200)
             return FileResponse(f,media_type="text/html")
         return serve
     for route,name in (("/","index"),("/app","app"),("/terms","terms"),("/privacy","privacy"),("/docs","docs")):
@@ -603,7 +603,7 @@ def create_app(settings:Settings|None=None,provider=None):
     def api_schema():
         if app.openapi_schema:return app.openapi_schema
         schema=get_openapi(title=app.title,version=app.version,routes=app.routes,description="Draft preparation and human-approved publishing. API tokens never approve drafts or manage identity.")
-        schema.setdefault("components",{}).setdefault("securitySchemes",{})["PublisherToken"]={"type":"http","scheme":"bearer","description":"Personal Publisher API token (pub_...). Cannot approve or manage accounts."}
+        schema.setdefault("components",{}).setdefault("securitySchemes",{})["PublisherToken"]={"type":"http","scheme":"bearer","description":"Personal Secret Site API token (pub_...). Cannot approve or manage accounts."}
         for path,operations in schema["paths"].items():
             if path.startswith(API+"/posts") and not path.endswith(("/approve","/revoke-approval")) or path in (API+"/auth/me",API+"/tiktok/accounts") or path.endswith("/creator"):
                 for method,op in operations.items():
